@@ -1,5 +1,5 @@
-# git_sync.ps1
-# 功能：将当前目录下的 ip.txt 文件强制推送到 GitHub 仓库的指定分支
+﻿# git_sync.ps1
+# 功能：将当前目录下的 ip.txt 文件同步推送到 GitHub 仓库的指定分支
 # 使用场景：配合 Cloudflare IP 优选工具，自动同步优选结果到远程仓库
 #
 # ⚠️ 安全提醒：使用前请将下方的 $github_token 替换为你自己的 GitHub Personal Access Token
@@ -18,15 +18,43 @@ $branch = "your_branch"
 # ==================== 切换到脚本所在目录 ====================
 Set-Location $PSScriptRoot
 
-# ==================== 拉取远程最新更新 ====================
-git pull origin $branch
+function Run-Git {
+    if ([Console]::IsOutputRedirected) {
+        & git @args 2>$null
+    } else {
+        & git @args
+    }
+}
+
+if (Test-Path .git\rebase-merge) {
+    Run-Git rebase --abort
+}
 
 # ==================== 暂存并提交 ip.txt ====================
-git add ip.txt
+Run-Git add ip.txt
 $commit_msg = "Update ip.txt on $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-git commit -m $commit_msg
+Run-Git commit -m $commit_msg
 
-# ==================== 强制推送到 GitHub ====================
-git push https://${github_token}@github.com/${github_username}/${repo_name}.git $branch --force
+# ==================== 拉取远程最新更新（仅冲突时保留本地 ip.txt） ====================
+Run-Git pull --rebase origin $branch
+$rebaseAttempts = 0
+while ($LASTEXITCODE -ne 0 -and $rebaseAttempts -lt 3) {
+    $conflicts = Run-Git diff --name-only --diff-filter=U
+    if (-not $conflicts) {
+        break
+    }
+    Run-Git checkout --theirs ip.txt
+    Run-Git add ip.txt
+    Run-Git commit --no-edit
+    Run-Git rebase --continue
+    $rebaseAttempts++
+}
 
-Write-Host "✅ ip.txt 已推送到 GitHub"
+# ==================== 推送到 GitHub ====================
+Run-Git push origin $branch
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "推送失败，请检查上面的错误信息"
+    exit 1
+}
+
+Write-Host "ip.txt 已推送到 GitHub"

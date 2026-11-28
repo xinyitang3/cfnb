@@ -139,7 +139,7 @@
     "_comment_USER_AGENT": "全局 User-Agent，用于反代验证探针、数据源拉取、IP 风险查询、微信通知、DNS API、带宽测速等所有出站请求",
 
     "TEST_AVAILABILITY": true,
-    "_comment_TEST_AVAILABILITY": "是否对候选节点进行反代验证（验证是否为反代 CF 的 ProxyIP，同时采集首字节延迟/抖动）",
+    "_comment_TEST_AVAILABILITY": "是否对候选节点进行反代验证（验证是否为反代 Cloudflare 的 ProxyIP，同时采集首字节延迟/抖动）",
 
     "PROBE_HOST": "cloudflare-ech.com",
     "_comment_PROBE_HOST": "反代验证的探针域名（默认 cloudflare-ech.com，可换成你自己的域名）",

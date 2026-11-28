@@ -32,7 +32,7 @@ New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
     }
 }
 
-# 从备份的 git_sync.ps1 中提取 GitHub 信息（使用外部 Python 脚本文件，避免变量展开问题）
+# 从备份的 git_sync.ps1 中提取 GitHub 信息
 $gitSyncBackup = Join-Path $BackupDir "git_sync.ps1"
 if (-not (Test-Path $gitSyncBackup)) {
     Write-Host "错误：未找到 git_sync.ps1，请先填写令牌" -ForegroundColor Red
@@ -40,7 +40,7 @@ if (-not (Test-Path $gitSyncBackup)) {
     exit 1
 }
 
-# 生成临时 Python 脚本，传递备份文件路径作为参数
+Write-Host "正在从 git_sync.ps1 提取令牌..." -ForegroundColor Yellow
 $tempPyExtract = Join-Path $env:TEMP "cfnb_extract_info.py"
 @'
 import re, sys
@@ -60,7 +60,7 @@ print(branch.group(1) if branch else '')
 $result = & $pythonExe $tempPyExtract $gitSyncBackup
 Remove-Item $tempPyExtract -Force
 
-$lines = $result -split "`n"
+$lines = @($result)
 $Token = $lines[0].Trim()
 $Username = $lines[1].Trim()
 $Repo = $lines[2].Trim()
@@ -121,9 +121,9 @@ print("config.json 令牌注入完成")
     Write-Host "未找到 config.json 备份，跳过" -ForegroundColor DarkYellow
 }
 
-Write-Host "`n[5/6] 更新 git_sync.ps1 和 git_sync.sh（含 --allow-unrelated-histories）" -ForegroundColor Yellow
+Write-Host "`n[5/6] 更新 git_sync.ps1 和 git_sync.sh" -ForegroundColor Yellow
 $tempPySync = Join-Path $env:TEMP "cfnb_update_sync.py"
-@"
+@'
 import re, sys
 
 token = sys.argv[1]
@@ -131,7 +131,7 @@ username = sys.argv[2]
 repo = sys.argv[3]
 branch = sys.argv[4]
 
-def update_file(filename, pattern_map, add_allow=False):
+def update_file(filename, pattern_map):
     try:
         with open(filename, encoding='utf-8') as f:
             text = f.read()
@@ -139,14 +139,6 @@ def update_file(filename, pattern_map, add_allow=False):
         return
     for pattern, replacement in pattern_map.items():
         text = re.sub(pattern, replacement, text)
-    if add_allow and 'allow-unrelated-histories' not in text:
-        text = text.replace(
-            'git pull origin "$branch"',
-            'git pull origin "$branch" --allow-unrelated-histories'
-        ).replace(
-            'git pull origin \$branch',
-            'git pull origin \$branch --allow-unrelated-histories'
-        )
     with open(filename, 'w', encoding='utf-8') as f:
         f.write(text)
     print(f'{filename} 已更新')
@@ -157,7 +149,7 @@ ps_patterns = {
     r'\$repo_name\s*=\s*".*?"': f'$repo_name = "{repo}"',
     r'\$branch\s*=\s*".*?"': f'$branch = "{branch}"',
 }
-update_file('git_sync.ps1', ps_patterns, add_allow=True)
+update_file('git_sync.ps1', ps_patterns)
 
 sh_patterns = {
     r'github_token=".*?"': f'github_token="{token}"',
@@ -165,8 +157,8 @@ sh_patterns = {
     r'repo_name=".*?"': f'repo_name="{repo}"',
     r'branch=".*?"': f'branch="{branch}"',
 }
-update_file('git_sync.sh', sh_patterns, add_allow=True)
-"@ | Out-File -FilePath $tempPySync -Encoding UTF8
+update_file('git_sync.sh', sh_patterns)
+'@ | Out-File -FilePath $tempPySync -Encoding UTF8
 & $pythonExe $tempPySync $Token $Username $Repo $Branch
 Remove-Item $tempPySync -Force
 

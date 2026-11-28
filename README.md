@@ -65,8 +65,8 @@
 | :--- | :--- |
 | `main.py` | 核心优选程序（抓取、测试、筛选、更新、推送） |
 | `config.json` | 所有运行参数的配置文件（含详细注释） |
-| `git_sync.ps1` | Windows 推送脚本（强制推送 `ip.txt` 到 GitHub） |
-| `git_sync.sh` | Linux 推送脚本（强制推送 `ip.txt` 到 GitHub） |
+| `git_sync.ps1` | Windows 推送脚本（推送 `ip.txt` 到 GitHub） |
+| `git_sync.sh` | Linux 推送脚本（推送 `ip.txt` 到 GitHub） |
 | `setup.ps1` | Windows 一键部署脚本（安装依赖并配置计划任务） |
 | `setup.sh` | Linux 一键部署脚本（安装依赖并配置 cron） |
 | `ip.txt` | 最终优选节点列表（每次运行覆盖） |
@@ -121,7 +121,7 @@
 
 > 💡 若不需要某项功能，可跳过对应步骤或在配置中关闭开关：  
 > - 无需微信通知：`config.json` 中设 `ENABLE_WXPUSHER: false`  
-> - 无需 GitHub 推送：`config.json` 中设 `GITHUB_SYNC_MAX_RETRIES: 0`  
+> - 无需 GitHub 推送：`config.json` 中设 `GITHUB_SYNC_MAX_RETRIES: 0`
 > - 无需 Cloudflare DNS 更新：`config.json` 中设 `CF_ENABLED: false`
 
 ---
@@ -407,7 +407,7 @@ python3 main.py
 
 | 参数 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `TEST_AVAILABILITY` | `boolean` | `true` | 是否对候选节点进行反代验证（验证是否为反代 CF 的 ProxyIP） |
+| `TEST_AVAILABILITY` | `boolean` | `true` | 是否对候选节点进行反代验证（验证是否为反代 Cloudflare 的 ProxyIP） |
 | `PROBE_HOST` | `string` | `"cloudflare-ech.com"` | 反代验证的探针域名（默认 cloudflare-ech.com，可换成你自己的域名） |
 | `PROBE_PATH` | `string` | `"/cdn-cgi/trace"` | 反代验证的探针路径（默认 /cdn-cgi/trace） |
 | `AVAILABILITY_TIMEOUT` | `int` | `3` | 反代验证探针读取超时（秒） |
@@ -657,7 +657,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 2. 手动执行推送脚本测试：
    - **Windows**：双击运行 `git_sync.ps1` 或在 PowerShell 中执行 `.\git_sync.ps1`
    - **Linux**：执行 `./git_sync.sh`
-3. 若终端显示 `✅ ip.txt 已推送到 GitHub`，则配置成功。
+3. 若终端显示 `ip.txt 已推送到 GitHub`，则配置成功。
 4. 之后每次运行 `main.py`，程序都会自动调用推送脚本，无需人工干预。
 
 <details>
@@ -666,7 +666,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 | 报错信息 | 原因 | 解决方法 |
 |----------|------|----------|
 | `remote origin already exists` | 远程仓库已关联过 | 执行 `git remote set-url origin https://github.com/你的用户名/仓库名.git` 直接修改地址 |
-| `failed to push some refs` | 远程有本地没有的文件（如 README） | 首次推送使用 `git push -f origin main` 强制覆盖（⚠️ 会删除远程多余文件） |
+| `failed to push some refs` | 远程有本地没有的提交 | 脚本已内置 `pull --rebase` 自动整合远程；若手动处理，用 `git pull --rebase origin main` 后再 `git push`，不要用 `--force` |
 | `Permission denied` 或 `403` | Token 无效或权限不足 | 检查 Token 是否勾选 `repo` 权限，且未过期；重新生成 Token 并替换 |
 | `src refspec main does not match any` | 本地分支名不是 `main` | 执行 `git branch` 查看实际分支名，修改推送脚本中的 `$branch` 变量与之相同 |
 </details>
