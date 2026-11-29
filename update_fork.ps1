@@ -170,7 +170,7 @@ if (Test-Path $ipBackup) {
 }
 
 Write-Host "`n========================================" -ForegroundColor Cyan
-Write-Host " ✅ 一键更新完成！" -ForegroundColor Green
+Write-Host "一键更新完成！" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "备份保留在：$BackupDir"
 Write-Host "可运行 python main.py 测试"

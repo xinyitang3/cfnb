@@ -7,9 +7,13 @@
 #    切勿将真实令牌提交到公开仓库！
 
 # ==================== GitHub 认证信息（请修改为你的信息） ====================
+# 个人访问令牌（Personal Access Token），用于身份验证
 github_token="your_github_personal_access_token_here"
+# GitHub 用户名
 github_username="your_github_username"
+# 仓库名称
 repo_name="your_repo_name"
+# 目标分支
 branch="your_branch"
 
 # ==================== 切换到脚本所在目录 ====================

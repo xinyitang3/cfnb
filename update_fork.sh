@@ -157,7 +157,7 @@ if [ -f "$BACKUP_DIR/ip.txt" ]; then
 fi
 
 echo -e "${CYAN}========================================"
-echo -e "${GREEN} ✅ 一键更新完成！${NC}"
+echo -e "${GREEN}一键更新完成！${NC}"
 echo -e "${CYAN}========================================${NC}"
 echo -e "备份保留在：$BACKUP_DIR"
 echo -e "可运行 python3 main.py 测试"
