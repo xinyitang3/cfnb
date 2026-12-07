@@ -65,6 +65,10 @@ def log(level, msg, end="\n"):
         print(f"\r{line}{' ' * pad}", end="", flush=True)
         _last_progress_len = len(line)
 
+def fail(msg, code=1):
+    log("错误", msg)
+    sys.exit(code)
+
 def _run_async(coro):
     return asyncio.run(coro)
 
@@ -197,7 +201,8 @@ ALPHA3_TO_ALPHA2 = {
 }
 
 CODE_SET = set(CN_TO_CODE.values())
-CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
 DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36"
 
 def load_config():
@@ -319,7 +324,7 @@ IP_CALIBRATION_MIN_INTERVAL = cfg["IP_CALIBRATION_MIN_INTERVAL"]
 IP_CALIBRATION_REQUEST_TIMEOUT = cfg["IP_CALIBRATION_REQUEST_TIMEOUT"]
 IP_CALIBRATION_TOKEN_FILE = cfg["IP_CALIBRATION_TOKEN_FILE"]
 IP_CALIBRATION_CACHE_FILE = cfg["IP_CALIBRATION_CACHE_FILE"]
-OUTPUT_FILE = cfg["OUTPUT_FILE"]
+OUTPUT_FILE = os.path.join(BASE_DIR, cfg["OUTPUT_FILE"])
 ENABLE_LOGGING = cfg["ENABLE_LOGGING"]
 LOG_FILE = cfg["LOG_FILE"]
 FORCE_DIRECT = cfg["FORCE_DIRECT"]
@@ -1731,8 +1736,7 @@ def main():
         after = len(nodes)
         log("信息", f"前置端口过滤：{before} → {after}")
         if not nodes:
-            log("错误", "前置端口过滤后 0 节点，退出")
-            sys.exit(0)
+            fail("前置端口过滤后 0 节点，退出")
     if PRE_FILTER_BLOCKED_ENABLED and PRE_FILTER_BLOCKED_COUNTRIES:
         before = len(nodes)
         blocked_set = set(PRE_FILTER_BLOCKED_COUNTRIES)
@@ -1740,11 +1744,9 @@ def main():
         after = len(nodes)
         log("信息", f"前置黑名单过滤：{before} → {after}")
         if not nodes:
-            log("错误", "前置黑名单过滤后 0 节点，退出")
-            sys.exit(0)
+            fail("前置黑名单过滤后 0 节点，退出")
     if not nodes:
-        log("错误", "没有有效节点，退出")
-        sys.exit(1)
+        fail("没有有效节点，退出")
     if FILTER_COUNTRIES_ENABLED and ALLOWED_COUNTRIES:
         before = len(nodes)
         allowed_set = {c.upper() for c in ALLOWED_COUNTRIES}
@@ -1757,14 +1759,12 @@ def main():
         after = len(nodes)
         log("信息", f"前置白名单过滤：{before} → {after}")
         if not nodes:
-            log("错误", "前置白名单过滤后 0 节点，退出")
-            sys.exit(0)
+            fail("前置白名单过滤后 0 节点，退出")
     total = len(nodes)
     log("信息", f"TCP 测试（{total} 候选）")
     results = _run_async(run_tcp_tests(nodes, MAX_WORKERS))
     if not results:
-        log("错误", "没有通过成功率筛选的节点")
-        sys.exit(0)
+        fail("没有通过成功率筛选的节点")
     results.sort(key=lambda x: (-x[3], x[1]))
     latency_map = {node: lat for node, lat, _, _ in results}
     if USE_GLOBAL_MODE:
@@ -1784,8 +1784,7 @@ def main():
                 candidates.append(node_str)
         log("信息", f"分国家候选池：{total_countries} 国，每国 ≤{base_limit}，合计 {len(candidates)}")
     if not candidates:
-        log("错误", "没有候选节点，退出")
-        sys.exit(0)
+        fail("没有候选节点，退出")
     candidates_after_availability, avail_ip_info, avail_latency_map, avail_jitter_map = _run_async(
         availability_filter_with_retry_async(candidates)
     )
