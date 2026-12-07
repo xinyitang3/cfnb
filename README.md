@@ -7,7 +7,7 @@
 [![Repo Size](https://img.shields.io/github/repo-size/xinyitang3/cfnb?label=Repo%20Size)](https://github.com/xinyitang3/cfnb)
 [![Telegram](https://img.shields.io/badge/Telegram-@MiaChatChannel-26A5E4?logo=telegram)](https://t.me/MiaChatChannel)
 
-> ⭐ **如果觉得好用，点个 Star 支持一下～**
+> **如果觉得好用，点个 Star 支持一下～**
 
 这是一个全自动的 **Cloudflare CDN 节点优选工具**。它通过 **TCP 延迟筛选** + **反代验证（含延迟/抖动采集）** + **真实带宽测速** 多重机制，从多个公开数据源中聚合节点，自动识别并解析任意格式（标准代码、中文名、emoji国旗、JSON等），筛选出当前网络环境下速度最快、延迟最低、抖动最小的 Cloudflare IP，并支持**自动更新至 Cloudflare DNS** 以及**同步至 GitHub 仓库**，同时支持微信实时通知。
 
@@ -18,48 +18,48 @@
 
 ---
 
-### 📍 快速导航
-- 🚀 [我要部署](#-部署步骤)（Windows / Linux 命令对照）
-- 🔐 [我要获取 Token](#-获取必要令牌重要)（GitHub / Cloudflare / WxPusher 三合一教程）
-- ⚙️ [我要调整参数](#%EF%B8%8F-配置说明完整参数详解)
-- ☁️ [我要配置 Cloudflare DNS](#%EF%B8%8F-配置-cloudflare-dns-自动更新)
-- 📤 [我要配置 GitHub 同步](#-配置-github-自动同步)
-- 🔧 [Fork 后无法推送？一键修复](#-fork-后无法推送一键修复)
-- 🔗 [对接 EdgeTunnel 指南](#-%E5%AF%B9%E6%8E%A5-edgetunnel-20-%E6%8C%87%E5%8D%97)
-- ❓ [常见问题](#-常见问题)
+### 快速导航
+- [我要部署](#部署步骤)（Windows / Linux 命令对照）
+- [我要获取 Token](#获取必要令牌重要)（GitHub / Cloudflare / WxPusher 三合一教程）
+- [我要调整参数](#配置说明完整参数详解)
+- [我要配置 Cloudflare DNS](#配置-cloudflare-dns-自动更新)
+- [我要配置 GitHub 同步](#配置-github-自动同步)
+- [Fork 后无法推送？一键修复](#fork-后无法推送一键修复)
+- [对接 EdgeTunnel 指南](#对接-edgetunnel-20-指南)
+- [常见问题](#常见问题)
 
 ---
 
-## ✨ 功能特性
+## 功能特性
 
 | 模块 | 说明 |
 | :--- | :--- |
-| 🌐 **多模式筛选** | 全局最优 TopN / 分国家最优 TopN |
-| ⚡ **TCP 连接测试** | 并发测延迟，可设成功率阈值 |
-| 🔍 **反代验证** | 直连探针验证节点是否真能作为 ProxyIP 转发 |
-| 🔍 **HTTP 延迟与抖动检测** | 反代验证探针中采集首字节延迟与抖动，延迟取采样最大值、抖动取标准差，参与综合排序 |
-| 📶 **真实带宽测速** | curl 下载测速，实测吞吐量 |
-| ⚖️ **综合加权排序** | 同时考虑带宽、TCP 延迟、HTTP 延迟与抖动，四个权重可自由调整，选出综合体验最优的节点 |
-| 🧩 **多源自适应聚合** | 支持多个数据源，自动识别并解析任意格式（标准代码、中文名、emoji国旗、JSON等），统一转换为标准格式 |
-| ⚙️ **前置过滤（按序执行）** | TCP 测试前按序：端口过滤 → 黑名单过滤 → 白名单过滤（均可开关） |
-| 🎯 **输出白名单** | 仅保留指定国家的节点写入 `ip.txt`（不影响 DNS；过滤后为空自动降级） |
-| 🚫 **DNS 黑名单** | DNS 更新时剔除指定国家节点（**仅作用于 DNS 更新环节**） |
-| 🛡️ **IPv6 落地过滤** | 过滤落地仅 IPv6 的节点，保留 IPv4/双栈节点（**仅作用于 DNS 更新环节**） |
-| 🔍 **IP 风险等级过滤** | 仅允许低风险节点，高危自动回退（**仅作用于 DNS 更新环节**） |
-| 🗺️ **IP 地区校准** | 基于 ipinfo.io 异步并发查询，自动校正节点国家代码，结果缓存复用 |
-| 🔒 **强制直连模式** | 可配置开关，一键清除系统代理，确保所有测试流量走直连 |
-| ☁️ **Cloudflare DNS 更新** | 原子批量替换同名 A/TXT 记录 |
-| 📬 **微信实时通知** | 集成 WxPusher，异常/结果推送 |
-| 🔄 **定时自动运行** | Windows 计划任务 / Linux cron，每 5 分钟 |
-| 🚀 **一键部署** | `setup.ps1` / `setup.sh` 自动安装依赖并配置 |
-| 📤 **GitHub 自动同步** | `ip.txt` 推送至仓库，方便订阅 |
-| 🔒 **隐私保护** | `.gitignore` 忽略敏感文件 |
-| 🖥️ **跨平台兼容** | 同时支持 Windows 和 Linux |
-| 🔧 **Fork 修复** | 内置 `update_fork.ps1` / `update_fork.sh`，解决 fork 后的历史冲突与认证问题 |
+| **多模式筛选** | 全局最优 TopN / 分国家最优 TopN |
+| **TCP 连接测试** | 并发测延迟，可设成功率阈值 |
+| **反代验证** | 直连探针验证节点是否真能作为 ProxyIP 转发 |
+| **HTTP 延迟与抖动检测** | 反代验证探针中采集首字节延迟与抖动，延迟取采样最大值、抖动取标准差，参与综合排序 |
+| **真实带宽测速** | curl 下载测速，实测吞吐量 |
+| **综合加权排序** | 同时考虑带宽、TCP 延迟、HTTP 延迟与抖动，四个权重可自由调整，选出综合体验最优的节点 |
+| **多源自适应聚合** | 支持多个数据源，自动识别并解析任意格式（标准代码、中文名、emoji国旗、JSON等），统一转换为标准格式 |
+| **前置过滤（按序执行）** | TCP 测试前按序：端口过滤 → 黑名单过滤 → 白名单过滤（均可开关） |
+| **输出白名单** | 仅保留指定国家的节点写入 `ip.txt`（不影响 DNS；过滤后为空自动降级） |
+| **DNS 黑名单** | DNS 更新时剔除指定国家节点（**仅作用于 DNS 更新环节**） |
+| **IPv6 落地过滤** | 过滤落地仅 IPv6 的节点，保留 IPv4/双栈节点（**仅作用于 DNS 更新环节**） |
+| **IP 风险等级过滤** | 仅允许低风险节点，高危自动回退（**仅作用于 DNS 更新环节**） |
+| **IP 地区校准** | 基于 ipinfo.io 异步并发查询，自动校正节点国家代码，结果缓存复用 |
+| **强制直连模式** | 可配置开关，一键清除系统代理，确保所有测试流量走直连 |
+| **Cloudflare DNS 更新** | 原子批量替换同名 A/TXT 记录 |
+| **微信实时通知** | 集成 WxPusher，异常/结果推送 |
+| **定时自动运行** | Windows 计划任务 / Linux cron，每 5 分钟 |
+| **一键部署** | `setup.ps1` / `setup.sh` 自动安装依赖并配置 |
+| **GitHub 自动同步** | `ip.txt` 推送至仓库，方便订阅 |
+| **隐私保护** | `.gitignore` 忽略敏感文件 |
+| **跨平台兼容** | 同时支持 Windows 和 Linux |
+| **Fork 修复** | 内置 `update_fork.ps1` / `update_fork.sh`，解决 fork 后的历史冲突与认证问题 |
 
 ---
 
-## 📦 文件清单
+## 文件清单
 
 | 文件 | 说明 |
 | :--- | :--- |
@@ -76,7 +76,7 @@
 
 ---
 
-## 🖥️ 系统要求
+## 系统要求
 
 - **操作系统**：Windows 10+ / Windows Server 2016+ 或 Linux（Ubuntu/Debian/CentOS 等）
 - **必备软件**：
@@ -87,26 +87,26 @@
 
 ---
 
-## 🚀 部署步骤
+## 部署步骤
 
 ### 通用前置步骤
 
-1. **获取项目文件**  
-   - **方式一（推荐）**：点击本仓库页面的绿色 `Code` 按钮 → `Download ZIP`，下载压缩包后解压到本地。  
+1. **获取项目文件**
+   - **方式一（推荐）**：点击本仓库页面的绿色 `Code` 按钮 → `Download ZIP`，下载压缩包后解压到本地。
    - **方式二（熟悉 Git 的用户）**：使用命令行克隆仓库：
      ```bash
      git clone https://github.com/你的用户名/仓库名.git
      cd 仓库名
      ```
 
-2. **配置各项令牌（见下一节）**  
+2. **配置各项令牌（见下一节）**
    根据需求获取并填写 GitHub Token、Cloudflare API Token 和 WxPusher 凭证。
 
-> 💡 部署脚本会自动安装 `requests`、`aiohttp`、`brotlicffi` 三个 Python 依赖、创建 `.gitignore` 并配置定时任务（每 5 分钟整点运行）。
+> 部署脚本会自动安装 `requests`、`aiohttp`、`brotlicffi` 三个 Python 依赖、创建 `.gitignore` 并配置定时任务（每 5 分钟整点运行）。
 
 ---
 
-### 🔐 获取必要令牌（重要）
+### 获取必要令牌（重要）
 
 若你希望启用 GitHub 自动推送、Cloudflare DNS 更新或微信通知，请参考下表获取对应令牌。
 
@@ -119,8 +119,8 @@
 | **5.** Generate token，保存 | **5.** 立即复制并保存令牌（仅显示一次） | **5.** 公众号菜单“我的”→“我的UID”获取 UID |
 | 填入 `git_sync.ps1` / `git_sync.sh` 的 `github_token` | 填入 `config.json` 的 `CF_API_TOKEN` 和 `CF_ZONE_ID` | 填入 `config.json` 的 `WXPUSHER_APP_TOKEN` 和 `WXPUSHER_UIDS` |
 
-> 💡 若不需要某项功能，可跳过对应步骤或在配置中关闭开关：  
-> - 无需微信通知：`config.json` 中设 `ENABLE_WXPUSHER: false`  
+> 若不需要某项功能，可跳过对应步骤或在配置中关闭开关：
+> - 无需微信通知：`config.json` 中设 `ENABLE_WXPUSHER: false`
 > - 无需 GitHub 推送：`config.json` 中设 `GITHUB_SYNC_MAX_RETRIES: 0`
 > - 无需 Cloudflare DNS 更新：`config.json` 中设 `CF_ENABLED: false`
 
@@ -169,7 +169,7 @@ python3 main.py
 ```
 
 <details>
-<summary>📝 手动部署详细步骤（点击展开）</summary>
+<summary>手动部署详细步骤（点击展开）</summary>
 
 #### Windows 手动部署
 
@@ -212,7 +212,7 @@ python3 main.py
 
 ---
 
-## 🔧 Fork 后无法推送？一键修复
+## Fork 后无法推送？一键修复
 
 **适用于 fork 或修改远程仓库后，出现以下任一问题的情况：**
 
@@ -232,11 +232,11 @@ python3 main.py
 - 强制对齐本地与远程仓库
 - 将你的令牌安全注入最新版本的文件（不覆盖其他参数）
 
-> 💡 运行成功后，`main.py` 即可正常自动推送，不再有任何冲突或弹窗。
+> 运行成功后，`main.py` 即可正常自动推送，不再有任何冲突或弹窗。
 
 ---
 
-## 🕒 定时自动运行说明
+## 定时自动运行说明
 
 | 平台 | 方式 | 行为 |
 | :--- | :--- | :--- |
@@ -249,7 +249,7 @@ python3 main.py
 
 ---
 
-## ⚙️ 配置说明（完整参数详解）
+## 配置说明（完整参数详解）
 
 > [!NOTE]
 > 默认参数基于 **2核2G 云服务器** 测试通过。若在 **软路由、树莓派或低配 PC** 上运行，建议适当降低 `MAX_WORKERS`、`BANDWIDTH_WORKERS`。
@@ -272,7 +272,7 @@ python3 main.py
 | :--- | :--- | :--- | :--- |
 | `TCP_PROBES` | `int` | `1` | 每个节点 TCP 测试次数 |
 | `MIN_SUCCESS_RATE` | `float` | `1.0` | 最低成功率阈值（0.0~1.0） |
-| `TCP_LATENCY_WEIGHT` | `float` | `0.0` | TCP延迟在综合排序中的权重（越大越排斥高TCP延迟） |
+| `TCP_LATENCY_WEIGHT` | `float` | `8.0` | TCP延迟在综合排序中的权重（越大越排斥高TCP延迟） |
 | `TIMEOUT` | `float` | `3.0` | 单次 TCP 连接超时（秒） |
 | `SOCKET_DEFAULT_TIMEOUT` | `int` | `3` | 全局 Socket 默认超时（秒），防止永久阻塞 |
 | `PROGRESS_PRINT_INTERVAL` | `float` | `1` | 进度打印刷新间隔（秒），避免频繁 I/O |
@@ -285,7 +285,7 @@ python3 main.py
 | 参数 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `HTTP_LATENCY_WEIGHT` | `float` | `3.0` | HTTP延迟在综合排序中的权重（越大越排斥高HTTP延迟） |
-| `JITTER_WEIGHT` | `float` | `3.0` | HTTP延迟抖动（标准差）在综合排序中的权重（越大越排斥延迟波动大的节点） |
+| `JITTER_WEIGHT` | `float` | `10.0` | HTTP延迟抖动（标准差）在综合排序中的权重（越大越排斥延迟波动大的节点） |
 | `SPEED_WEIGHT` | `float` | `3.0` | 带宽在综合排序中的权重（越大越看重带宽） |
 
 ### 前置过滤参数（TCP 测试前生效）
@@ -299,7 +299,7 @@ python3 main.py
 | `FILTER_COUNTRIES_ENABLED` | `boolean` | `false` | 是否启用前置白名单过滤 |
 | `ALLOWED_COUNTRIES` | `array` | `["HK"]` | 前置白名单国家代码列表（仅在开关开启时生效） |
 
-> 💡 过滤执行顺序：**前置端口过滤 → 前置黑名单 → 前置白名单**。  
+> 过滤执行顺序：**前置端口过滤 → 前置黑名单 → 前置白名单**。  
 > 所有前置过滤均在 TCP 测试前完成，可大幅减少无效测试。
 
 ### 网络请求控制
@@ -309,7 +309,7 @@ python3 main.py
 | `FORCE_DIRECT` | `boolean` | `false` | 是否强制所有网络请求直连（`true`=清除系统代理，全部走直连） |
 | `USER_AGENT` | `string` | `"Mozilla/5.0 ... Chrome/154.0.0.0 Safari/537.36"` | 全局 User-Agent，用于反代验证探针、数据源拉取、IP 风险查询、微信通知、DNS API、带宽测速等所有出站请求；填 `""` 时自动回退到内置默认 UA |
 
-> 💡 `USER_AGENT` 改动会影响反代验证探针的 `trace.uag` 回显值，但 L6 校验是「回显 == 我方发送」，改 UA 不影响校验成立。
+> `USER_AGENT` 改动会影响反代验证探针的 `trace.uag` 回显值，但 L6 校验是「回显 == 我方发送」，改 UA 不影响校验成立。
 
 ### 输出白名单参数（仅作用于 ip.txt）
 
@@ -318,7 +318,7 @@ python3 main.py
 | `OUTPUT_FILTER_COUNTRIES_ENABLED` | `boolean` | `false` | 是否启用 `ip.txt` 输出白名单过滤 |
 | `OUTPUT_ALLOWED_COUNTRIES` | `array` | `["HK"]` | 输出白名单国家代码列表（仅在开关开启时生效） |
 
-> 💡 在带宽测速结果按综合评分排序后、取前 N 前过滤，最终 `ip.txt` 只写白名单国家里评分最高的 N 个；为空则降级使用未过滤列表。不影响 DNS 更新。
+> 在带宽测速结果按综合评分排序后、取前 N 前过滤，最终 `ip.txt` 只写白名单国家里评分最高的 N 个；为空则降级使用未过滤列表。不影响 DNS 更新。
 
 ### DNS 黑名单参数（仅作用于 DNS 更新环节）
 
@@ -351,7 +351,7 @@ python3 main.py
 | `NOTIFY_TIMEOUT` | `int` | `3` | 微信通知 API 读取超时（秒） |
 | `NOTIFY_CONNECT_TIMEOUT` | `int` | `3` | 微信通知 API 连接超时（秒） |
 
-> 💡 若不需要通知，将 `ENABLE_WXPUSHER` 设为 `false` 即可。
+> 若不需要通知，将 `ENABLE_WXPUSHER` 设为 `false` 即可。
 
 ### Cloudflare DNS 批量更新参数
 
@@ -367,7 +367,7 @@ python3 main.py
 | `CF_DNS_READ_TIMEOUT` | `int` | `3` | Cloudflare API 读取超时（秒） |
 | `DNS_RECORD_TYPE` | `string` | `"TXT"` | DNS 记录类型（A 或 TXT） |
 
-> 💡 若不需要 DNS 更新，将 `CF_ENABLED` 设为 `false` 即可。
+> 若不需要 DNS 更新，将 `CF_ENABLED` 设为 `false` 即可。
 
 ### 节点数据源与获取配置
 
@@ -396,12 +396,12 @@ python3 main.py
 | `IP_CALIBRATION_TOKEN_FILE` | `string` | `"valid_tokens.txt"` | ipinfo.io Token 文件名 |
 | `IP_CALIBRATION_CACHE_FILE` | `string` | `"ipinfo_cache.txt"` | 校准结果缓存文件名 |
 
-> 💡 校准结果会实时写入缓存文件，程序结束后自动按 IP 地址排序，下次运行可复用。  
+> 校准结果会实时写入缓存文件，程序结束后自动按 IP 地址排序，下次运行可复用。  
 > Token 文件每行一个 ipinfo.io 的 API Token，可在 [ipinfo.io](https://ipinfo.io/) 注册免费获取（每月 5 万次）。  
 > 程序会自动校验 Token 有效性并显示进度，当所有 Token 均触发速率限制时，会通过微信通知。
 
 <details>
-<summary>🔧 高级参数（反代验证 / HTTP 延迟 / 带宽 / 并发 / 重试 / 广告 / 输出）</summary>
+<summary>高级参数（反代验证 / HTTP 延迟 / 带宽 / 并发 / 重试 / 广告 / 输出）</summary>
 
 **反代验证参数**
 
@@ -419,22 +419,23 @@ python3 main.py
 | `AVAILABILITY_INNER_RETRY_DELAY` | `int` | `3` | 反代验证单节点内部重试间隔（秒） |
 | `AVAILABILITY_TEST_ROUNDS` | `int` | `3` | 反代验证外层轮数（每轮必须拿到一次合规响应，全部轮成功才通过） |
 
-> 💡 IPv6 栈标签：反代验证阶段仅通过探针返回的 `ip` 字段打 `ipv4_only` / `ipv6_only` / `dual_stack` 标签，**不淘汰任何节点**；真正淘汰 `ipv6_only` 在 DNS 更新环节，受 `FILTER_IPV6_AVAILABILITY` 开关控制。
+> IPv6 栈标签：反代验证阶段仅通过探针返回的 `ip` 字段打 `ipv4_only` / `ipv6_only` / `dual_stack` 标签，**不淘汰任何节点**；真正淘汰 `ipv6_only` 在 DNS 更新环节，受 `FILTER_IPV6_AVAILABILITY` 开关控制。
 
 **HTTP 延迟参数**
 
 | 参数 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `HTTP_LATENCY_ENABLED` | `boolean` | `false` | HTTP 延迟/抖动采集开关（true=采集参与排序；false=不采集，排序退化为带宽+TCP延迟） |
+| `HTTP_LATENCY_ENABLED` | `boolean` | `true` | HTTP 延迟/抖动采集开关（true=采集参与排序；false=不采集，排序退化为带宽+TCP延迟） |
 
-> 💡 HTTP 延迟/抖动在反代验证阶段采集，复用探针的 `elapsed_ms`，不单独发请求、不判状态码。  
-> 💡 `HTTP_LATENCY_ENABLED=false` 时不参与排序，`http_latency_map`/`http_jitter_map` 为空，排序退化为带宽（`TCP_LATENCY_WEIGHT` 默认 0 时纯带宽）。
+> HTTP 延迟/抖动在反代验证阶段采集，复用探针的 `elapsed_ms`，不单独发请求、不判状态码。  
+> `HTTP_LATENCY_ENABLED=false` 时不参与排序，`http_latency_map`/`http_jitter_map` 为空，排序退化为带宽（`TCP_LATENCY_WEIGHT` 默认 0 时纯带宽）。
 
 **带宽测速参数**
 
 | 参数 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `BANDWIDTH_SIZE_MB` | `float` | `1.0` | 测速下载文件大小（MB） |
+| `BANDWIDTH_NODE_INTERVAL` | `int` | `0` | 相邻两个节点带宽测速之间的间隔（秒） |
 | `BANDWIDTH_TIMEOUT` | `int` | `3` | 单个节点带宽测速超时（秒） |
 | `BANDWIDTH_RETRY_MAX` | `int` | `3` | 带宽测速整体重试轮数 |
 | `BANDWIDTH_RETRY_DELAY` | `int` | `3` | 带宽测速重试间隔（秒） |
@@ -450,7 +451,7 @@ python3 main.py
 | `MAX_WORKERS` | `int` | `300` | TCP 并发测试最大线程数 |
 | `AVAILABILITY_WORKERS` | `int` | `300` | 反代验证并发数 |
 | `FALLBACK_WORKERS` | `int` | `300` | 备用国家查询的并发线程数（当标签无法识别时通过反代验证查询） |
-| `BANDWIDTH_WORKERS` | `int` | `3` | 带宽测速并发数 |
+| `BANDWIDTH_WORKERS` | `int` | `1` | 带宽测速并发数 |
 | `IP_RISK_WORKERS` | `int` | `300` | IP 风险查询的并发线程数 |
 
 **重试策略配置**
@@ -474,7 +475,7 @@ python3 main.py
 | `AD_PERLINE_ENABLED` | `boolean` | `false` | 是否在每行节点末尾追加固定文本 |
 | `AD_PERLINE_TEXT` | `string` | `" 纯文本"` | 追加到每行节点末尾的文本 |
 
-> 💡 三个开关完全独立，头部/尾部可为多条，行尾为单条固定文本。  
+> 三个开关完全独立，头部/尾部可为多条，行尾为单条固定文本。  
 > 开启后只会改变 `ip.txt` 内容，不影响 Cloudflare DNS 更新（DNS 仍使用纯净节点列表）。
 
 #### ip.txt 输出内容控制
@@ -494,7 +495,7 @@ python3 main.py
 
 </details>
 
-> 💡 **快速配置建议**  
+> **快速配置建议**  
 > - 通常只需修改 `ALLOWED_COUNTRIES`、`WXPUSHER_APP_TOKEN`、`WXPUSHER_UIDS`。  
 > - 启用 DNS 更新需正确填写 `CF_API_TOKEN`、`CF_ZONE_ID`、`CF_DNS_RECORD_NAME`。  
 > - 网络不稳定时可 ↑ `TCP_PROBES` / `TIMEOUT`，↓ `MIN_SUCCESS_RATE` / `MAX_WORKERS`。  
@@ -502,7 +503,7 @@ python3 main.py
 
 ---
 
-## 📊 结果输出说明
+## 结果输出说明
 
 程序运行完成后，会在本地生成 `ip.txt` 文件，每行格式为 `IP地址:端口#国家代码`，例如：
 
@@ -515,13 +516,13 @@ python3 main.py
 
 ---
 
-## ☁️ 配置 Cloudflare DNS 自动更新
+## 配置 Cloudflare DNS 自动更新
 
 本工具支持将优选出的 IP 地址列表自动更新到 Cloudflare DNS 的同名 A 记录，实现解析层面的多 IP 轮询负载均衡。
 
 ### 第一步：获取 Cloudflare API Token 与 Zone ID
 
-1. 按照 [获取必要令牌](#-获取必要令牌重要) 中的步骤获取 **Cloudflare API Token**（需具有 Zone:DNS:Edit 权限）。
+1. 按照 [获取必要令牌](#获取必要令牌重要) 中的步骤获取 **Cloudflare API Token**（需具有 Zone:DNS:Edit 权限）。
 2. 在 Cloudflare 域名概览页面右侧复制你的 **Zone ID**。
 
 ### 第二步：填写配置文件
@@ -546,7 +547,7 @@ python3 main.py
 | `CF_TTL` | DNS 记录 TTL（秒），免费套餐最低 120 |
 | `CF_PROXIED` | 是否启用 Cloudflare CDN 代理（橙色云朵），通常设为 `false` |
 
-> 💡 若不需要 DNS 更新功能，将 `CF_ENABLED` 设为 `false` 即可。
+> 若不需要 DNS 更新功能，将 `CF_ENABLED` 设为 `false` 即可。
 
 ### 第三步：测试运行
 
@@ -569,7 +570,7 @@ python3 main.py
 
 ---
 
-## 📤 配置 GitHub 自动同步
+## 配置 GitHub 自动同步
 
 本工具支持每次运行后将 `ip.txt` 自动推送到你指定的 GitHub 仓库，方便通过 Raw 链接订阅节点列表。
 
@@ -583,7 +584,7 @@ python3 main.py
 
 ### 第二步：初始化本地仓库并关联远程
 
-> 💡 **如果你是通过网页下载的 ZIP 压缩包解压的**，必须执行以下全部命令。  
+> **如果你是通过网页下载的 ZIP 压缩包解压的**，必须执行以下全部命令。  
 > **如果你是用 `git clone` 命令下载的**，本地仓库已自动关联远程，可跳过此步，直接进入第三步。
 
 根据你的操作系统选择对应标签页的命令，**在项目根目录**下打开终端执行：
@@ -620,7 +621,7 @@ git checkout -b temp-branch 2>/dev/null || git checkout main 2>/dev/null || git 
 git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>/dev/null || git branch -M main
 ```
 
-> ⚠️ **如果远程仓库是完全空的**（创建时未勾选任何初始化文件，无任何分支），上述命令会因没有可检出的分支而失败。  
+> **如果远程仓库是完全空的**（创建时未勾选任何初始化文件，无任何分支），上述命令会因没有可检出的分支而失败。  
 > **解决方法**：先手动创建一个初始提交再重试：
 > ```bash
 > git commit --allow-empty -m "init"
@@ -629,7 +630,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 
 ### 第三步：获取并填写 GitHub Token
 
-1. 按照 [获取必要令牌](#-获取必要令牌重要) 中的步骤获取 **GitHub Personal Access Token**（需勾选 `repo` 权限，过期时间设为 **No expiration**）。
+1. 按照 [获取必要令牌](#获取必要令牌重要) 中的步骤获取 **GitHub Personal Access Token**（需勾选 `repo` 权限，过期时间设为 **No expiration**）。
 2. 编辑对应平台的推送脚本：
    - **Windows**：用文本编辑器打开 `git_sync.ps1`
    - **Linux**：用文本编辑器打开 `git_sync.sh`
@@ -661,7 +662,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 4. 之后每次运行 `main.py`，程序都会自动调用推送脚本，无需人工干预。
 
 <details>
-<summary>🚨 推送报错常见原因</summary>
+<summary>推送报错常见原因</summary>
 
 | 报错信息 | 原因 | 解决方法 |
 |----------|------|----------|
@@ -696,11 +697,11 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 
 推送成功后，访问 `https://raw.githubusercontent.com/你的用户名/仓库名/refs/heads/分支名/ip.txt` 即可获取最新节点列表，供代理工具订阅使用。
 
-> 💡 若不需要 GitHub 同步功能，可在 `config.json` 中设置 `GITHUB_SYNC_MAX_RETRIES: 0` 即可关闭。
+> 若不需要 GitHub 同步功能，可在 `config.json` 中设置 `GITHUB_SYNC_MAX_RETRIES: 0` 即可关闭。
 
 ---
 
-## 🚀 对接 EdgeTunnel (2.0+) 指南
+## 对接 EdgeTunnel (2.0+) 指南
 
 **EdgeTunnel** (EDTunnel) 是基于 Cloudflare Workers 的隧道工具。使用本项目筛选出的 `ip.txt` 可以显著提升连接速度和稳定性。
 
@@ -713,7 +714,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 2. 打开 EdgeTunnel 控制面板，点击菜单栏的 **“优选订阅生成”**。
 3. 在 **“优选订阅模式”** 区域，选择 **“自定义订阅（支持汇聚订阅）”**。
 4. 点击 **“订阅接口”** 按钮，在 **API URL** 输入框中粘贴上一步获取的 GitHub Raw 链接。
-   > 💡 如需指定端口，可在链接后添加 `?port=443`。
+   > 如需指定端口，可在链接后添加 `?port=443`。
 5. （可选）勾选 **“将优选作为 PROXYIP”**。
 6. 点击 **“可用性验证”**，系统将验证 API 并拉取节点列表。
 7. 检查无误后，点击 **“追加API”** 按钮将链接加入自定义订阅地址。
@@ -746,7 +747,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 
 该域名会自动解析到当前最优的多个 IP 之一，实现零配置动态切换。
 
-### 💡 为什么这样对接更有效？
+### 为什么这样对接更有效？
 - **低延迟**：`main.py` 已经通过 TCP 握手筛选出了延迟最低的节点。
 - **高带宽**：结果经过真实 `curl` 下载测试，排在前面的节点具有更强的并发吞吐能力。
 - **高可用**：通过反代验证（七层 + 一防透），过滤了那些能 Ping 通但无法正常作为 ProxyIP 转发、或不是真 Cloudflare 边缘的无效 IP。
@@ -759,20 +760,20 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 
 ---
 
-## ❓ 常见问题
+## 常见问题
 
 <details>
-<summary>🌐 代理环境影响</summary>
+<summary>代理环境影响</summary>
 
 **会影响，尤其全局/TUN 模式。**
 
 | 测试阶段 | 是否走代理 | 说明 |
 | :--- | :--- | :--- |
-| TCP 延迟测试 (Socket) | ❌ 直连 | 反映本机到节点的 RTT |
-| 反代验证 (`requests`) | ❌ 直连 | 验证节点能否作为 ProxyIP 转发 |
-| 带宽测速 (curl) | ❌ 直连 | 反映本机到 CDN 的速度 |
-| API 请求类 (requests) | ✅ 跟随系统代理 | 获取节点、IP 风险查询、微信通知等 |
-| Git 推送 (git) | ✅ 跟随系统代理 | 涉及 `github.com` 等 |
+| TCP 延迟测试 (Socket) | 直连 | 反映本机到节点的 RTT |
+| 反代验证 (`requests`) | 直连 | 验证节点能否作为 ProxyIP 转发 |
+| 带宽测速 (curl) | 直连 | 反映本机到 CDN 的速度 |
+| API 请求类 (requests) | 跟随系统代理 | 获取节点、IP 风险查询、微信通知等 |
+| Git 推送 (git) | 跟随系统代理 | 涉及 `github.com` 等 |
 
 > 各阶段对应域名见上方“涉及域名”列表。
 
@@ -787,7 +788,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 </details>
 
 <details>
-<summary>🔌 依赖与安装</summary>
+<summary>依赖与安装</summary>
 
 1. **提示 `ModuleNotFoundError: No module named 'requests'`**  
    请执行 `pip install requests aiohttp brotlicffi` (Windows) 或 `pip3 install requests aiohttp brotlicffi` (Linux)。
@@ -801,7 +802,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 </details>
 
 <details>
-<summary>📤 GitHub 推送与同步</summary>
+<summary>GitHub 推送与同步</summary>
 
 4. **GitHub 推送失败**  
    - 检查 `git_sync.ps1` / `git_sync.sh` 中的 Token、用户名、仓库名是否正确。
@@ -822,7 +823,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 </details>
 
 <details>
-<summary>☁️ Cloudflare DNS 更新</summary>
+<summary>Cloudflare DNS 更新</summary>
 
 8. **Cloudflare DNS 更新失败**  
    - 检查 `CF_API_TOKEN` 权限、`CF_ZONE_ID`、`CF_DNS_RECORD_NAME` 是否正确。  
@@ -839,7 +840,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 </details>
 
 <details>
-<summary>🔍 检测与过滤</summary>
+<summary>检测与过滤</summary>
 
 11. **TCP 测试无节点通过**  
 若所有节点的 TCP 连接成功率均低于 `MIN_SUCCESS_RATE`，程序将直接退出并提示检查网络或降低成功率阈值。此为第一道硬性门槛，无回退机制。
@@ -853,7 +854,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 </details>
 
 <details>
-<summary>🗺️ IP 地区校准</summary>
+<summary>IP 地区校准</summary>
 
 14. **IP 地区校准是做什么的？**  
     - 程序会通过 ipinfo.io 查询每个节点 IP 的真实国家代码、城市和 ISP，并缓存到 `ipinfo_cache.txt`。
@@ -870,7 +871,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 </details>
 
 <details>
-<summary>🔒 隐私与其他</summary>
+<summary>隐私与其他</summary>
 
 17. **隐私保护**  
    自动生成的 `.gitignore` 文件会忽略 `config.json`、`git_sync.ps1` 和 `git_sync.sh`，防止敏感信息被提交到公开仓库。
@@ -879,7 +880,7 @@ git branch -M $(git remote show origin | grep "HEAD branch" | cut -d " " -f5) 2>
 
 ---
 
-## 🙏 致谢
+## 致谢
 
 - 节点数据源 ：[cmliussss](https://github.com/cmliussss)
 - IP 地区校准：[ipinfo.io](https://ipinfo.io/)
