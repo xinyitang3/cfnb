@@ -204,7 +204,7 @@ def load_config():
     defaults = {
         "USE_GLOBAL_MODE": True, "GLOBAL_TOP_N": 15, "PER_COUNTRY_TOP_N": 1,
         "BANDWIDTH_CANDIDATES": 300, "TCP_PROBES": 1, "MIN_SUCCESS_RATE": 1.0,
-        "TCP_LATENCY_WEIGHT": 0.0, "TIMEOUT": 3.0, "SOCKET_DEFAULT_TIMEOUT": 3,
+        "TCP_LATENCY_WEIGHT": 8.0, "TIMEOUT": 3.0, "SOCKET_DEFAULT_TIMEOUT": 3,
         "PROGRESS_PRINT_INTERVAL": 1, "FILTER_COUNTRIES_ENABLED": False,
         "ALLOWED_COUNTRIES": ["HK"], "PRE_FILTER_BLOCKED_ENABLED": True,
         "PRE_FILTER_BLOCKED_COUNTRIES": ["CN"], "PRE_FILTER_PORT_ENABLED": True,
@@ -234,8 +234,8 @@ def load_config():
         "AVAILABILITY_RETRY_MAX": 3, "AVAILABILITY_RETRY_DELAY": 3,
         "AVAILABILITY_INNER_RETRY_ENABLED": True, "AVAILABILITY_INNER_RETRY_MAX": 3,
         "AVAILABILITY_INNER_RETRY_DELAY": 3, "AVAILABILITY_TEST_ROUNDS": 3,
-        "HTTP_LATENCY_ENABLED": False, "HTTP_LATENCY_WEIGHT": 3.0,
-        "JITTER_WEIGHT": 3.0, "OUTPUT_FILTER_COUNTRIES_ENABLED": False,
+        "HTTP_LATENCY_ENABLED": True, "HTTP_LATENCY_WEIGHT": 3.0,
+        "JITTER_WEIGHT": 10.0, "OUTPUT_FILTER_COUNTRIES_ENABLED": False,
         "OUTPUT_ALLOWED_COUNTRIES": ["HK"], "FILTER_IPV6_AVAILABILITY": True,
         "FILTER_BLOCKED_COUNTRIES_ENABLED": True,
         "BLOCKED_COUNTRIES": [
@@ -245,13 +245,13 @@ def load_config():
         ],
         "DNS_IP_RISK_FILTER_ENABLED": False, "DNS_IP_RISK_MAX_LEVEL": "高风险",
         "IP_RISK_TIMEOUT": 3, "IPAPI_IS_KEY": "", "DNS_UPDATE_TARGET_COUNT": 15,
-        "BANDWIDTH_SIZE_MB": 1.0, "BANDWIDTH_TIMEOUT": 3, "BANDWIDTH_RETRY_MAX": 3,
-        "BANDWIDTH_RETRY_DELAY": 3,
+        "BANDWIDTH_SIZE_MB": 1.0, "BANDWIDTH_NODE_INTERVAL": 0, "BANDWIDTH_TIMEOUT": 3,
+        "BANDWIDTH_RETRY_MAX": 3, "BANDWIDTH_RETRY_DELAY": 3,
         "BANDWIDTH_URL_TEMPLATE": "{scheme}://speed.cloudflare.com:{port}/__down?bytes={bytes}",
         "BANDWIDTH_PROCESS_BUFFER": 3, "BANDWIDTH_CONNECT_TIMEOUT": 3,
         "SPEED_WEIGHT": 3.0, "IP_CALIBRATION_CONCURRENCY": 300,
         "MAX_WORKERS": 300, "AVAILABILITY_WORKERS": 300, "FALLBACK_WORKERS": 300,
-        "BANDWIDTH_WORKERS": 3, "IP_RISK_WORKERS": 300,
+        "BANDWIDTH_WORKERS": 1, "IP_RISK_WORKERS": 300,
         "DNS_UPDATE_MAX_RETRIES": 3, "DNS_UPDATE_RETRY_DELAY": 3,
         "GITHUB_SYNC_MAX_RETRIES": 3, "GITHUB_SYNC_RETRY_DELAY": 3,
         "GIT_SYNC_PROCESS_TIMEOUT": 60, "AD_HEADER_ENABLED": False,
@@ -349,6 +349,7 @@ IP_RISK_TIMEOUT = cfg["IP_RISK_TIMEOUT"]
 IPAPI_IS_KEY = cfg["IPAPI_IS_KEY"]
 DNS_UPDATE_TARGET_COUNT = cfg["DNS_UPDATE_TARGET_COUNT"]
 BANDWIDTH_SIZE_MB = cfg["BANDWIDTH_SIZE_MB"]
+BANDWIDTH_NODE_INTERVAL = cfg["BANDWIDTH_NODE_INTERVAL"]
 BANDWIDTH_TIMEOUT = cfg["BANDWIDTH_TIMEOUT"]
 BANDWIDTH_RETRY_MAX = cfg["BANDWIDTH_RETRY_MAX"]
 BANDWIDTH_RETRY_DELAY = cfg["BANDWIDTH_RETRY_DELAY"]
@@ -1204,13 +1205,12 @@ async def _get_local_public_ip_async():
 
 async def availability_filter_candidates_async(candidates):
     if not TEST_AVAILABILITY or not candidates:
-        return candidates, {}, {}, {}, {}
+        return candidates, {}, {}, {}
     local_public_ip = await _get_local_public_ip_async()
     passed = []
     ip_info = {}
     avail_latency_map = {}
     avail_jitter_map = {}
-    exit_ips_map = {}
     total = len(candidates)
     completed = 0
     last_print = time.time()
@@ -1224,12 +1224,10 @@ async def availability_filter_candidates_async(candidates):
                 return
             result = await check_availability_async(node, local_public_ip)
             completed += 1
-            node_str, ok, stack, _, latencies, ips_seen = result
+            node_str, ok, stack, _, latencies, _ = result
             if ok:
                 passed.append(node_str)
                 ip_info[node_str] = stack
-                if DNS_IP_RISK_FILTER_ENABLED:
-                    exit_ips_map[node_str] = ips_seen
                 if latencies:
                     avail_latency_map[node_str] = max(latencies)
                     mean = sum(latencies) / len(latencies)
@@ -1242,22 +1240,21 @@ async def availability_filter_candidates_async(candidates):
                 last_print = now
     workers = [asyncio.ensure_future(worker()) for _ in range(min(AVAILABILITY_WORKERS, total))]
     await asyncio.gather(*workers)
-    return passed, ip_info, avail_latency_map, avail_jitter_map, exit_ips_map
+    return passed, ip_info, avail_latency_map, avail_jitter_map
 
 async def availability_filter_with_retry_async(candidates):
     if not TEST_AVAILABILITY or not candidates:
-        return candidates, {}, {}, {}, {}
+        return candidates, {}, {}, {}
     passed = []
     ip_info = {}
     avail_latency_map = {}
     avail_jitter_map = {}
-    exit_ips_map = {}
     for attempt in range(1, AVAILABILITY_RETRY_MAX + 1):
         log("信息", f"反代验证 第 {attempt}/{AVAILABILITY_RETRY_MAX} 轮（{len(candidates)} 候选）")
-        passed, ip_info, avail_latency_map, avail_jitter_map, exit_ips_map = await availability_filter_candidates_async(candidates)
+        passed, ip_info, avail_latency_map, avail_jitter_map = await availability_filter_candidates_async(candidates)
         if passed:
             log("信息", f"反代验证通过 {len(passed)} 个节点")
-            return passed, ip_info, avail_latency_map, avail_jitter_map, exit_ips_map
+            return passed, ip_info, avail_latency_map, avail_jitter_map
         if attempt < AVAILABILITY_RETRY_MAX:
             log("警告", f"本轮反代验证 0 通过，等待 {AVAILABILITY_RETRY_DELAY}s 重试")
             await asyncio.sleep(AVAILABILITY_RETRY_DELAY)
@@ -1266,7 +1263,7 @@ async def availability_filter_with_retry_async(candidates):
         content=f"反代验证经 {AVAILABILITY_RETRY_MAX} 轮重试后仍无节点通过，已跳过过滤，使用原候选列表继续。",
         summary="反代验证全部失败"
     )
-    return candidates, {}, {}, {}, {}
+    return candidates, {}, {}, {}
 
 async def measure_bandwidth_curl_async(node_str):
     m = IP_PORT_PATTERN.match(node_str)
@@ -1370,6 +1367,8 @@ async def bandwidth_filter_async(candidates):
             if is_last or now - last_print >= PROGRESS_PRINT_INTERVAL:
                 log("进度", f"带宽测速 {completed}/{total} ({(completed/total)*100:.1f}%)", end="\n" if is_last else "")
                 last_print = now
+            if BANDWIDTH_NODE_INTERVAL > 0 and not is_last:
+                await asyncio.sleep(BANDWIDTH_NODE_INTERVAL)
     workers = [asyncio.ensure_future(worker()) for _ in range(min(BANDWIDTH_WORKERS, total))]
     await asyncio.gather(*workers)
     results.sort(key=lambda x: x[1], reverse=True)
@@ -1377,7 +1376,7 @@ async def bandwidth_filter_async(candidates):
 
 def batch_update_cloudflare_dns(ip_list, ip_info=None, full_bw_results=None, target_count=None,
                                 latency_map=None, http_latency_map=None, http_jitter_map=None,
-                                final_nodes=None, exit_ips_map=None):
+                                final_nodes=None):
     if not CF_ENABLED:
         log("信息", "DNS 更新未启用")
         return
@@ -1399,11 +1398,12 @@ def batch_update_cloudflare_dns(ip_list, ip_info=None, full_bw_results=None, tar
     if DNS_IP_RISK_FILTER_ENABLED and full_bw_results:
         ip_set = set()
         for node_str, _ in full_bw_results:
-            for eip in (exit_ips_map or {}).get(node_str, set()):
-                ip_set.add(eip)
+            node_ip = node_str.split(':')[0]
+            if node_ip:
+                ip_set.add(node_ip)
         if ip_set:
             workers = min(IP_RISK_WORKERS, len(ip_set))
-            log("信息", f"IP 风险查询（{len(ip_set)} 出口 IP，并发 {workers}）")
+            log("信息", f"IP 风险查询（{len(ip_set)} 个节点 IP，并发 {workers}）")
             risk_map = _run_async(_batch_get_ip_risk_levels_async(list(ip_set), workers))
     if full_bw_results:
         blocked_set = set()
@@ -1433,16 +1433,7 @@ def batch_update_cloudflare_dns(ip_list, ip_info=None, full_bw_results=None, tar
             if DNS_IP_RISK_FILTER_ENABLED:
                 risk_fallback_ip_list.append(pure_ip)
                 risk_fallback_node_list.append(node_str)
-            if DNS_IP_RISK_FILTER_ENABLED:
-                exit_ips = (exit_ips_map or {}).get(node_str) or set()
-                if not exit_ips:
-                    node_risk = "未知"
-                else:
-                    levels = [risk_map.get(eip, "未知") for eip in exit_ips]
-                    if "未知" in levels:
-                        node_risk = "未知"
-                    else:
-                        node_risk = max(levels, key=lambda lv: RISK_LEVEL_ORDER.get(lv, 99))
+                node_risk = risk_map.get(pure_ip, "未知")
                 max_level = DNS_IP_RISK_MAX_LEVEL
                 if node_risk == "未知" or RISK_LEVEL_ORDER.get(node_risk, 99) > RISK_LEVEL_ORDER.get(max_level, 2):
                     filtered_by_risk += 1
@@ -1795,7 +1786,7 @@ def main():
     if not candidates:
         log("错误", "没有候选节点，退出")
         sys.exit(0)
-    candidates_after_availability, avail_ip_info, avail_latency_map, avail_jitter_map, exit_ips_map = _run_async(
+    candidates_after_availability, avail_ip_info, avail_latency_map, avail_jitter_map = _run_async(
         availability_filter_with_retry_async(candidates)
     )
     if HTTP_LATENCY_ENABLED:
@@ -1919,7 +1910,7 @@ def main():
         ip_list, ip_info=avail_ip_info, full_bw_results=bw_results,
         target_count=None, latency_map=latency_map,
         http_latency_map=http_latency_map, http_jitter_map=http_jitter_map,
-        final_nodes=final_selected, exit_ips_map=exit_ips_map
+        final_nodes=final_selected
     )
     sync_to_github()
 

@@ -19,7 +19,7 @@
     "MIN_SUCCESS_RATE": 1.0,
     "_comment_MIN_SUCCESS_RATE": "TCP 最低成功率阈值（0.0~1.0），低于此值的节点直接淘汰",
 
-    "TCP_LATENCY_WEIGHT": 0.0,
+    "TCP_LATENCY_WEIGHT": 8.0,
     "_comment_TCP_LATENCY_WEIGHT": "TCP延迟在综合排序中的权重（越大越排斥高TCP延迟）",
 
     "TIMEOUT": 3.0,
@@ -171,13 +171,13 @@
     "AVAILABILITY_TEST_ROUNDS": 3,
     "_comment_AVAILABILITY_TEST_ROUNDS": "反代验证外层轮数（每轮必须拿到一次合规响应，全部轮成功才通过；同时决定延迟/抖动样本数）",
 
-    "HTTP_LATENCY_ENABLED": false,
+    "HTTP_LATENCY_ENABLED": true,
     "_comment_HTTP_LATENCY_ENABLED": "延迟/抖动排序开关（true=反代验证采集的首字节延迟/抖动参与综合排序；false=不参与，排序退化为纯带宽）",
 
     "HTTP_LATENCY_WEIGHT": 3.0,
     "_comment_HTTP_LATENCY_WEIGHT": "首字节延迟在综合排序中的权重（越大越排斥高延迟）",
 
-    "JITTER_WEIGHT": 3.0,
+    "JITTER_WEIGHT": 10.0,
     "_comment_JITTER_WEIGHT": "首字节延迟抖动（标准差）在综合排序中的权重（越大越排斥延迟波动大的节点）",
 
     "OUTPUT_FILTER_COUNTRIES_ENABLED": false,
@@ -217,6 +217,9 @@
     "BANDWIDTH_SIZE_MB": 1.0,
     "_comment_BANDWIDTH_SIZE_MB": "带宽测速下载文件大小（MB）",
 
+    "BANDWIDTH_NODE_INTERVAL": 0,
+    "_comment_BANDWIDTH_NODE_INTERVAL": "相邻两个节点带宽测速之间的间隔（秒）",
+
     "BANDWIDTH_TIMEOUT": 3,
     "_comment_BANDWIDTH_TIMEOUT": "单个节点带宽测速超时（秒）",
 
@@ -250,7 +253,7 @@
     "FALLBACK_WORKERS": 300,
     "_comment_FALLBACK_WORKERS": "备用国家查询的并发协程数（当标签无法识别时通过反代验证查询）",
 
-    "BANDWIDTH_WORKERS": 3,
+    "BANDWIDTH_WORKERS": 1,
     "_comment_BANDWIDTH_WORKERS": "带宽测速的并发协程数",
 
     "IP_RISK_WORKERS": 300,
