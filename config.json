@@ -171,10 +171,10 @@
     "AVAILABILITY_TEST_ROUNDS": 3,
     "_comment_AVAILABILITY_TEST_ROUNDS": "反代验证外层轮数（每轮必须拿到一次合规响应，全部轮成功才通过；同时决定延迟/抖动样本数）",
 
-    "HTTP_LATENCY_ENABLED": true,
+    "HTTP_LATENCY_ENABLED": false,
     "_comment_HTTP_LATENCY_ENABLED": "延迟/抖动排序开关（true=反代验证采集的首字节延迟/抖动参与综合排序；false=不参与，排序退化为纯带宽）",
 
-    "HTTP_LATENCY_WEIGHT": 3.0,
+    "HTTP_LATENCY_WEIGHT": 12.0,
     "_comment_HTTP_LATENCY_WEIGHT": "首字节延迟在综合排序中的权重（越大越排斥高延迟）",
 
     "JITTER_WEIGHT": 10.0,

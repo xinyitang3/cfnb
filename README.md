@@ -284,7 +284,7 @@ python3 main.py
 
 | 参数 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `HTTP_LATENCY_WEIGHT` | `float` | `3.0` | HTTP延迟在综合排序中的权重（越大越排斥高HTTP延迟） |
+| `HTTP_LATENCY_WEIGHT` | `float` | `12.0` | HTTP延迟在综合排序中的权重（越大越排斥高HTTP延迟） |
 | `JITTER_WEIGHT` | `float` | `10.0` | HTTP延迟抖动（标准差）在综合排序中的权重（越大越排斥延迟波动大的节点） |
 | `SPEED_WEIGHT` | `float` | `3.0` | 带宽在综合排序中的权重（越大越看重带宽） |
 
@@ -425,7 +425,7 @@ python3 main.py
 
 | 参数 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `HTTP_LATENCY_ENABLED` | `boolean` | `true` | HTTP 延迟/抖动采集开关（true=采集参与排序；false=不采集，排序退化为带宽+TCP延迟） |
+| `HTTP_LATENCY_ENABLED` | `boolean` | `false` | HTTP 延迟/抖动采集开关（true=采集参与排序；false=不采集，排序退化为带宽+TCP延迟） |
 
 > HTTP 延迟/抖动在反代验证阶段采集，复用探针的 `elapsed_ms`，不单独发请求、不判状态码。  
 > `HTTP_LATENCY_ENABLED=false` 时不参与排序，`http_latency_map`/`http_jitter_map` 为空，排序退化为带宽（`TCP_LATENCY_WEIGHT` 默认 0 时纯带宽）。
